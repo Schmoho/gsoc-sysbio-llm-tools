@@ -247,8 +247,7 @@ def run_fva():
             reactions = model.reactions[:10]  # Limit to first 10 for demo
         
         fva_result = flux_variability_analysis(model, reactions)
-        
-        # Convert to dict
+
         result_dict = {
             index: {
                 "minimum": float(row['minimum']),
