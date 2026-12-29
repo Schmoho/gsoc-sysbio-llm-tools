@@ -8,6 +8,9 @@ Simple Model Context Protocol server for COBRApy metabolic model analysis.
 # Install dependencies
 pip install -r requirements.txt
 
+# Run the cache tests offline from this directory (no running server required)
+python -m unittest -v test_cache
+
 # Start server
 python server.py
 
