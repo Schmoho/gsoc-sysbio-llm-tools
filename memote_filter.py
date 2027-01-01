@@ -1,5 +1,8 @@
 import json
 
+# MEMOTE writes the result of a test in lower case
+FAILED_RESULTS = ["failed", "warning", "error"]
+
 def extract_actionable_errors(report_data, max_items=5):
     """
     Parses a full MEMOTE JSON dictionary and extracts critical errors.
@@ -9,10 +12,20 @@ def extract_actionable_errors(report_data, max_items=5):
     tests = report_data.get("tests", {})
 
     for test_id, test_info in tests.items():
+        result = test_info.get("result")
+        raw_data = test_info.get("data", [])
+        metric = test_info.get("metric")
+
+        # Some tests have one result for each metabolite or database. Keep only the ones that failed.
+        if isinstance(result, dict):
+            raw_data = [item for item, status in result.items() if str(status).lower() in FAILED_RESULTS]
+            result = "failed" if raw_data else "passed"
+            if isinstance(metric, dict):
+                metric = {item: metric[item] for item in raw_data[:max_items] if item in metric}
+
         # Only process failed tests or tests with poor scores/warnings
-        if test_info.get("result") in ["Failed", "Warning"]:
+        if str(result).lower() in FAILED_RESULTS:
             
-            raw_data = test_info.get("data", [])
             truncated_data = raw_data
             
             if isinstance(raw_data, list) and len(raw_data) > max_items:
@@ -25,7 +38,7 @@ def extract_actionable_errors(report_data, max_items=5):
             error_summary = {
                 "issue": test_info.get("title", test_id),
                 "description": test_info.get("summary", "No description provided."),
-                "metric": test_info.get("metric"),
+                "metric": metric,
                 "affected_items": truncated_data
             }
             actionable_errors.append(error_summary)
