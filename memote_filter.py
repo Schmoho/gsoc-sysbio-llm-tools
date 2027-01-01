@@ -21,7 +21,7 @@ def extract_actionable_errors(report_data, max_items=5):
             raw_data = [item for item, status in result.items() if str(status).lower() in FAILED_RESULTS]
             result = "failed" if raw_data else "passed"
             if isinstance(metric, dict):
-                metric = {item: metric.get(item) for item in raw_data}
+                metric = {item: metric[item] for item in raw_data[:max_items] if item in metric}
 
         # Only process failed tests or tests with poor scores/warnings
         if str(result).lower() in FAILED_RESULTS:
